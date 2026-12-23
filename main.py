@@ -1,23 +1,18 @@
 import sys
 
 
-def main(argv):
-    f = open(argv[-1])
-    lines = f.readlines()
-    f.close()
+# 空のセル(欠損値)を除いて、1列分の値を集める
+def get_values(rows, col):
+    values = []
+    for row in rows:
+        if row[col] != "":
+            values.append(float(row[col]))
+    return values
 
-    header = lines[0].strip().split(",")
 
+def step1(header, rows):
     for name in ["sales", "temperature", "THI", "num_staff"]:
-        col = header.index(name)
-
-        # 空のセル(欠損値)を除いて値を集める
-        values = []
-        for line in lines[1:]:
-            cells = line.strip().split(",")
-            if cells[col] != "":
-                values.append(float(cells[col]))
-
+        values = get_values(rows, header.index(name))
         mean = sum(values) / len(values)
 
         # 不偏分散は n - 1 で割る
@@ -27,6 +22,50 @@ def main(argv):
         var = total / (len(values) - 1)
 
         print(mean, var, min(values), max(values), sep=",")
+
+
+def step2(header, rows):
+    # 天気の欠損値は 1(晴れ)にする
+    col = header.index("weather")
+    for row in rows:
+        if row[col] == "":
+            row[col] = 1
+
+    for name in ["sales", "temperature", "THI", "num_staff"]:
+        col = header.index(name)
+        values = get_values(rows, col)
+        mean = sum(values) / len(values)
+        low = min(values)
+        high = max(values)
+
+        for row in rows:
+            # 欠損値は平均値にする
+            if row[col] == "":
+                row[col] = mean
+            # 売上以外は 0 以上 1 以下に正規化する
+            if name != "sales":
+                row[col] = (float(row[col]) - low) / (high - low)
+
+    for row in rows:
+        result = []
+        for name in ["date", "sales", "weather", "temperature", "THI", "num_staff"]:
+            result.append(str(row[header.index(name)]))
+        print(",".join(result))
+
+
+def main(argv):
+    f = open(argv[-1], encoding="utf-8-sig")
+    rows = []
+    for line in f:
+        rows.append(line.strip().split(","))
+    f.close()
+
+    header = rows.pop(0)
+
+    if argv[0] == "step2":
+        step2(header, rows)
+    else:
+        step1(header, rows)
 
 
 if __name__ == "__main__":
