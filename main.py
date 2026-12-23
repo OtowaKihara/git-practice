@@ -29,9 +29,9 @@ def step1(rows):
 STEPS = {"step1": step1}
 
 
-def main():
+def main(argv):
     # python ./main.py step1 [path_to_csv] (step名は省略可)
-    args = sys.argv[1:]
+    args = list(argv)
     step = args.pop(0) if len(args) == 2 else "step1"
     if len(args) != 1 or step not in STEPS:
         sys.exit("usage: python ./main.py step1 [path_to_csv]")
@@ -39,4 +39,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
