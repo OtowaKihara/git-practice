@@ -75,19 +75,11 @@ if sys.argv[1] == "step2":
 
 # 各行を [快晴, 晴れ, 曇り, 雨, 最高気温, 不快指数, スタッフ数, 売上] にして返す
 def load_data(path):
-    f = open(path)
-    lines = f.readlines()
-    f.close()
-
-    header = lines[0].strip().split(",")
-
     rows = []
-    for line in lines[1:]:
-        cells = line.strip().split(",")
-        row = [0, 0, 0, 0]
-        row[int(cells[header.index("weather")] or 1)] = 1
-        for name in ["temperature", "THI", "num_staff", "sales"]:
-            row.append(cells[header.index(name)])
+    for line in open(path).readlines()[1:]:
+        date, sales, weather, temp, thi, staff = line.strip().split(",")
+        row = [0, 0, 0, 0, temp, thi, staff, sales]
+        row[int(weather or 1)] = 1
         rows.append(row)
 
     # 欠損値を平均値にして、売上以外を正規化する
